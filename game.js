@@ -2930,7 +2930,8 @@ class Game {
     }
     
     handleCanvasClick(e) {
-        if (this.isPaused || this.gameOver) return;
+        // 只有在游戏界面才处理点击
+        if (!this.state.currentLevel || this.isPaused || this.gameOver) return;
         
         const rect = this.canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -2946,14 +2947,16 @@ class Game {
         }
         
         // 检查是否点击了建造点
-        const buildSpot = this.map.getBuildSpotAt(x, y);
-        if (buildSpot && !buildSpot.occupied) {
-            if (this.selectedTowerType) {
-                this.buildTower(buildSpot);
-            } else {
-                this.selectedBuildSpot = buildSpot;
+        if (this.map) {
+            const buildSpot = this.map.getBuildSpotAt(x, y);
+            if (buildSpot && !buildSpot.occupied) {
+                if (this.selectedTowerType) {
+                    this.buildTower(buildSpot);
+                } else {
+                    this.selectedBuildSpot = buildSpot;
+                }
+                return;
             }
-            return;
         }
         
         // 移动英雄
@@ -2968,12 +2971,17 @@ class Game {
     }
     
     handleCanvasMouseMove(e) {
+        // 只有在游戏界面才处理鼠标移动
+        if (!this.state.currentLevel) return;
+        
         const rect = this.canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
         
         // 更新悬停的建造点
-        this.selectedBuildSpot = this.map.getBuildSpotAt(x, y);
+        if (this.map) {
+            this.selectedBuildSpot = this.map.getBuildSpotAt(x, y);
+        }
     }
     
     selectTowerType(type) {
@@ -3165,10 +3173,8 @@ class Game {
         screens.forEach(id => {
             const el = document.getElementById(id);
             if (id === screenId) {
-                el.classList.remove('hidden');
                 el.classList.add('active');
             } else {
-                el.classList.add('hidden');
                 el.classList.remove('active');
             }
         });
@@ -3423,7 +3429,12 @@ class Game {
     }
     
     gameLoop(currentTime = 0) {
-        const deltaTime = (currentTime - this.lastTime) * this.gameSpeed;
+        // 第一次调用时，使用currentTime作为lastTime，避免负数deltaTime
+        if (this.lastTime === 0 || currentTime === 0) {
+            this.lastTime = currentTime || performance.now();
+        }
+        
+        const deltaTime = Math.max(0, (currentTime - this.lastTime)) * this.gameSpeed;
         this.lastTime = currentTime;
         
         // 如果在游戏界面且未暂停
