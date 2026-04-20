@@ -381,7 +381,6 @@ body {
 
 /* 游戏主界面 */
 #game-screen {
-    display: flex;
     flex-direction: column;
 }
 

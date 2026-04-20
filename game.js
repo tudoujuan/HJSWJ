@@ -2848,16 +2848,48 @@ class Game {
     }
     
     init() {
-        this.resizeCanvas();
-        this.setupEventListeners();
-        this.updateUI();
-        
-        // 开始主菜单
-        this.showScreen('start-screen');
-        
-        // 启动游戏循环
-        this.lastTime = performance.now();
-        this.gameLoop();
+        try {
+            console.log('Initializing game...');
+            
+            // 确保canvas存在
+            this.canvas = document.getElementById('game-canvas');
+            if (!this.canvas) {
+                console.error('Canvas element not found!');
+                alert('错误：找不到游戏画布元素！');
+                return;
+            }
+            
+            this.ctx = this.canvas.getContext('2d');
+            if (!this.ctx) {
+                console.error('Failed to get canvas context!');
+                alert('错误：无法获取画布上下文！');
+                return;
+            }
+            
+            this.resizeCanvas();
+            this.setupEventListeners();
+            this.updateUI();
+            
+            console.log('Showing start screen...');
+            this.showScreen('start-screen');
+            
+            // 启动游戏循环
+            this.lastTime = performance.now();
+            this.gameLoop();
+            
+            console.log('Game initialized successfully!');
+            
+        } catch (error) {
+            console.error('Error during initialization:', error);
+            alert('游戏初始化失败！错误: ' + error.message);
+            
+            // 即使有错误，也尝试显示主菜单
+            try {
+                this.showScreen('start-screen');
+            } catch (e) {
+                console.error('Failed to show start screen:', e);
+            }
+        }
     }
     
     resizeCanvas() {
@@ -2866,67 +2898,80 @@ class Game {
     }
     
     setupEventListeners() {
-        // 窗口大小改变
-        window.addEventListener('resize', () => {
-            this.resizeCanvas();
-            if (this.map) {
-                this.map.canvas = this.canvas;
-                this.map.generatePath();
-                this.map.generateBuildSpots();
-            }
-        });
-        
-        // 画布点击
-        this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
-        
-        // 画布鼠标移动
-        this.canvas.addEventListener('mousemove', (e) => this.handleCanvasMouseMove(e));
-        
-        // 开始按钮
-        document.getElementById('start-btn').addEventListener('click', () => this.showLevelSelect());
-        
-        // 技能树按钮
-        document.getElementById('skill-tree-btn').addEventListener('click', () => this.showSkillTree());
-        
-        // 教程按钮
-        document.getElementById('tutorial-btn').addEventListener('click', () => this.showScreen('tutorial-screen'));
-        
-        // 返回主菜单
-        document.getElementById('back-to-menu').addEventListener('click', () => this.showScreen('start-screen'));
-        document.getElementById('tutorial-back').addEventListener('click', () => this.showScreen('start-screen'));
-        document.getElementById('level-select-back').addEventListener('click', () => this.showScreen('start-screen'));
-        
-        // 塔选择
-        const towerOptions = document.querySelectorAll('.tower-option');
-        towerOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                const towerType = option.dataset.tower;
-                this.selectTowerType(towerType);
+        try {
+            // 安全添加事件监听器的辅助函数
+            const addListener = (elementId, event, handler) => {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.addEventListener(event, handler);
+                } else {
+                    console.warn(`Element not found: #${elementId}`);
+                }
+            };
+            
+            // 窗口大小改变
+            window.addEventListener('resize', () => {
+                this.resizeCanvas();
+                if (this.map) {
+                    this.map.canvas = this.canvas;
+                    this.map.generatePath();
+                    this.map.generateBuildSpots();
+                }
             });
-        });
-        
-        // 游戏控制按钮
-        document.getElementById('pause-btn').addEventListener('click', () => this.togglePause());
-        document.getElementById('speed-btn').addEventListener('click', () => this.toggleSpeed());
-        document.getElementById('start-wave-btn').addEventListener('click', () => this.startWave());
-        document.getElementById('game-menu-btn').addEventListener('click', () => this.showPauseMenu());
-        
-        // 暂停菜单按钮
-        document.getElementById('resume-btn').addEventListener('click', () => this.resumeGame());
-        document.getElementById('restart-btn').addEventListener('click', () => this.restartLevel());
-        document.getElementById('quit-btn').addEventListener('click', () => this.exitToMenu());
-        
-        // 游戏结束按钮
-        document.getElementById('retry-btn').addEventListener('click', () => this.restartLevel());
-        document.getElementById('exit-to-menu-btn').addEventListener('click', () => this.exitToMenu());
-        
-        // 塔面板按钮
-        document.getElementById('close-panel').addEventListener('click', () => this.closeTowerPanel());
-        document.getElementById('sell-tower').addEventListener('click', () => this.sellTower());
-        
-        // 英雄技能
-        document.getElementById('hero-skill-1').addEventListener('click', () => this.useHeroSkill(1));
-        document.getElementById('hero-skill-2').addEventListener('click', () => this.useHeroSkill(2));
+            
+            // 画布事件
+            if (this.canvas) {
+                this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+                this.canvas.addEventListener('mousemove', (e) => this.handleCanvasMouseMove(e));
+            }
+            
+            // 主菜单按钮
+            addListener('start-btn', 'click', () => this.showLevelSelect());
+            addListener('skill-tree-btn', 'click', () => this.showSkillTree());
+            addListener('tutorial-btn', 'click', () => this.showScreen('tutorial-screen'));
+            
+            // 返回主菜单按钮
+            addListener('back-to-menu', 'click', () => this.showScreen('start-screen'));
+            addListener('tutorial-back', 'click', () => this.showScreen('start-screen'));
+            addListener('level-select-back', 'click', () => this.showScreen('start-screen'));
+            
+            // 塔选择
+            const towerOptions = document.querySelectorAll('.tower-option');
+            towerOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const towerType = option.dataset.tower;
+                    if (towerType) {
+                        this.selectTowerType(towerType);
+                    }
+                });
+            });
+            
+            // 游戏控制按钮
+            addListener('pause-btn', 'click', () => this.togglePause());
+            addListener('speed-btn', 'click', () => this.toggleSpeed());
+            addListener('start-wave-btn', 'click', () => this.startWave());
+            addListener('game-menu-btn', 'click', () => this.showPauseMenu());
+            
+            // 暂停菜单按钮
+            addListener('resume-btn', 'click', () => this.resumeGame());
+            addListener('restart-btn', 'click', () => this.restartLevel());
+            addListener('quit-btn', 'click', () => this.exitToMenu());
+            
+            // 游戏结束按钮
+            addListener('retry-btn', 'click', () => this.restartLevel());
+            addListener('exit-to-menu-btn', 'click', () => this.exitToMenu());
+            
+            // 塔面板按钮
+            addListener('close-panel', 'click', () => this.closeTowerPanel());
+            addListener('sell-tower', 'click', () => this.sellTower());
+            
+            // 英雄技能
+            addListener('hero-skill-1', 'click', () => this.useHeroSkill(1));
+            addListener('hero-skill-2', 'click', () => this.useHeroSkill(2));
+            
+        } catch (error) {
+            console.error('Error in setupEventListeners:', error);
+        }
     }
     
     handleCanvasClick(e) {
@@ -3169,15 +3214,24 @@ class Game {
     }
     
     showScreen(screenId) {
-        const screens = ['start-screen', 'skill-tree-screen', 'tutorial-screen', 'level-select-screen', 'game-screen'];
-        screens.forEach(id => {
-            const el = document.getElementById(id);
-            if (id === screenId) {
-                el.classList.add('active');
-            } else {
-                el.classList.remove('active');
-            }
-        });
+        try {
+            const screens = ['start-screen', 'skill-tree-screen', 'tutorial-screen', 'level-select-screen', 'game-screen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (id === screenId) {
+                        el.classList.add('active');
+                        console.log('Showing screen:', screenId);
+                    } else {
+                        el.classList.remove('active');
+                    }
+                } else {
+                    console.warn('Screen element not found:', id);
+                }
+            });
+        } catch (error) {
+            console.error('Error in showScreen:', error);
+        }
     }
     
     showLevelSelect() {
