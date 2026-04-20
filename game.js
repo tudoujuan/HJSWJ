@@ -2761,7 +2761,8 @@ class WaveManager {
     startWave() {
         this.currentWave++;
         this.isWaveActive = true;
-        this.waveEnemies = generateWaveConfig(this.levelId, this.currentWave);
+        const waveConfig = generateWaveConfig(this.levelId, this.currentWave);
+        this.waveEnemies = waveConfig.enemies;
         this.spawnTimer = 0;
         this.nextSpawnIndex = 0;
         this.gameState.currentWave = this.currentWave;
@@ -2770,19 +2771,28 @@ class WaveManager {
     update(deltaTime, currentTime, enemies, path, effects) {
         if (!this.isWaveActive) return;
         
-        // 生成敌人
-        if (this.nextSpawnIndex < this.waveEnemies.length) {
+        // 更新计时器
+        this.spawnTimer += deltaTime;
+        
+        // 生成敌人 - 使用while循环确保一次可以生成多个敌人
+        while (this.nextSpawnIndex < this.waveEnemies.length) {
             const nextEnemy = this.waveEnemies[this.nextSpawnIndex];
             
             if (this.spawnTimer >= nextEnemy.delay) {
-                const enemy = new Enemy(nextEnemy.type, path, this.gameState);
-                enemies.push(enemy);
+                try {
+                    const enemy = new Enemy(nextEnemy.type, path, this.gameState);
+                    enemies.push(enemy);
+                    console.log('Spawned enemy:', nextEnemy.type, 'at timer:', this.spawnTimer);
+                } catch (error) {
+                    console.error('Error spawning enemy:', error);
+                }
                 
                 this.nextSpawnIndex++;
+            } else {
+                // 还没到下一个敌人的生成时间
+                break;
             }
         }
-        
-        this.spawnTimer += deltaTime;
         
         // 检查波次是否完成
         const allSpawned = this.nextSpawnIndex >= this.waveEnemies.length;
