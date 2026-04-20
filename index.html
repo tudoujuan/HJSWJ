@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皇家守卫 - 策略塔防游戏</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 游戏开始界面 -->
+        <div id="start-screen" class="screen active">
+            <h1>🏰 皇家守卫 🏰</h1>
+            <p class="subtitle">Kingdom Defense</p>
+            <div class="menu-buttons">
+                <button id="start-btn" class="game-btn">开始游戏</button>
+                <button id="skill-tree-btn" class="game-btn">技能树</button>
+                <button id="tutorial-btn" class="game-btn">游戏教程</button>
+            </div>
+            <div class="info-panel">
+                <p>可用技能点: <span id="menu-skill-points">77</span></p>
+            </div>
+        </div>
+
+        <!-- 技能树界面 -->
+        <div id="skill-tree-screen" class="screen">
+            <h2>⚔️ 技能树 ⚔️</h2>
+            <div class="skill-points-display">
+                <p>可用技能点: <span id="skill-points-display">77</span></p>
+            </div>
+            <div class="skill-categories">
+                <div class="skill-category">
+                    <h3>🏹 箭塔升级</h3>
+                    <div class="skill-list" id="arrow-skills"></div>
+                </div>
+                <div class="skill-category">
+                    <h3>💥 炮塔升级</h3>
+                    <div class="skill-list" id="cannon-skills"></div>
+                </div>
+                <div class="skill-category">
+                    <h3>✨ 魔法塔升级</h3>
+                    <div class="skill-list" id="magic-skills"></div>
+                </div>
+                <div class="skill-category">
+                    <h3>⚔️ 兵营升级</h3>
+                    <div class="skill-list" id="barracks-skills"></div>
+                </div>
+                <div class="skill-category">
+                    <h3>👑 英雄升级</h3>
+                    <div class="skill-list" id="hero-skills"></div>
+                </div>
+            </div>
+            <button id="back-to-menu" class="game-btn">返回主菜单</button>
+        </div>
+
+        <!-- 教程界面 -->
+        <div id="tutorial-screen" class="screen">
+            <h2>📖 游戏教程</h2>
+            <div class="tutorial-content">
+                <div class="tutorial-section">
+                    <h3>🎯 游戏目标</h3>
+                    <p>阻止敌人通过路径到达终点！每个敌人到达终点会减少生命值，生命值归零则游戏失败。</p>
+                </div>
+                <div class="tutorial-section">
+                    <h3>🏗️ 建造防御塔</h3>
+                    <p>点击地图上的建造点，选择要建造的塔类型：</p>
+                    <ul>
+                        <li>🏹 <strong>箭塔</strong> - 快速攻击单个敌人，伤害适中</li>
+                        <li>💥 <strong>炮塔</strong> - 范围伤害，攻击速度较慢</li>
+                        <li>✨ <strong>魔法塔</strong> - 穿透护甲，减速效果</li>
+                        <li>⚔️ <strong>兵营</strong> - 生成士兵阻挡敌人</li>
+                    </ul>
+                </div>
+                <div class="tutorial-section">
+                    <h3>⬆️ 升级系统</h3>
+                    <p>点击已建造的塔可以升级，每种塔有多个升级路线，最终可解锁超过20种不同类型的塔！</p>
+                </div>
+                <div class="tutorial-section">
+                    <h3>👑 英雄单位</h3>
+                    <p>点击地图上的任意位置来移动你的英雄。英雄有特殊技能，可以在关键时刻扭转战局！</p>
+                </div>
+                <div class="tutorial-section">
+                    <h3>💎 技能点</h3>
+                    <p>初始拥有77个技能点，可以在技能树中永久提升你的能力。关卡胜利可获得更多技能点！</p>
+                </div>
+            </div>
+            <button id="tutorial-back" class="game-btn">返回主菜单</button>
+        </div>
+
+        <!-- 关卡选择界面 -->
+        <div id="level-select-screen" class="screen">
+            <h2>🗺️ 选择关卡</h2>
+            <div class="level-grid" id="level-grid"></div>
+            <button id="level-select-back" class="game-btn">返回主菜单</button>
+        </div>
+
+        <!-- 游戏主界面 -->
+        <div id="game-screen" class="screen">
+            <!-- 顶部信息栏 -->
+            <div id="top-bar">
+                <div class="game-info">
+                    <span class="info-item">❤️ 生命: <span id="lives">20</span></span>
+                    <span class="info-item">💰 金币: <span id="gold">200</span></span>
+                    <span class="info-item">🌊 波次: <span id="wave">0</span>/<span id="total-waves">10</span></span>
+                </div>
+                <div class="game-controls">
+                    <button id="pause-btn" class="control-btn">⏸️ 暂停</button>
+                    <button id="speed-btn" class="control-btn">⏩ 1x</button>
+                    <button id="start-wave-btn" class="control-btn">🌊 开始波次</button>
+                    <button id="game-menu-btn" class="control-btn">☰ 菜单</button>
+                </div>
+            </div>
+
+            <!-- 游戏画布 -->
+            <canvas id="game-canvas"></canvas>
+
+            <!-- 底部塔选择栏 -->
+            <div id="bottom-bar">
+                <div class="tower-selector" id="tower-selector">
+                    <div class="tower-option" data-tower="arrow">
+                        <div class="tower-icon">🏹</div>
+                        <div class="tower-info">
+                            <div class="tower-name">箭塔</div>
+                            <div class="tower-cost">💰 50</div>
+                        </div>
+                    </div>
+                    <div class="tower-option" data-tower="cannon">
+                        <div class="tower-icon">💥</div>
+                        <div class="tower-info">
+                            <div class="tower-name">炮塔</div>
+                            <div class="tower-cost">💰 70</div>
+                        </div>
+                    </div>
+                    <div class="tower-option" data-tower="magic">
+                        <div class="tower-icon">✨</div>
+                        <div class="tower-info">
+                            <div class="tower-name">魔法塔</div>
+                            <div class="tower-cost">💰 80</div>
+                        </div>
+                    </div>
+                    <div class="tower-option" data-tower="barracks">
+                        <div class="tower-icon">⚔️</div>
+                        <div class="tower-info">
+                            <div class="tower-name">兵营</div>
+                            <div class="tower-cost">💰 60</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 英雄面板 -->
+                <div class="hero-panel" id="hero-panel">
+                    <div class="hero-portrait">👑</div>
+                    <div class="hero-info">
+                        <div class="hero-name">光明骑士</div>
+                        <div class="hero-hp-bar">
+                            <div class="hero-hp-fill" id="hero-hp-fill"></div>
+                        </div>
+                        <div class="hero-skills">
+                            <button class="hero-skill" id="hero-skill-1" title="神圣冲击">⚡</button>
+                            <button class="hero-skill" id="hero-skill-2" title="治疗光环">💚</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 塔升级面板 -->
+            <div id="tower-panel" class="hidden">
+                <div class="panel-header">
+                    <span id="panel-tower-name">箭塔</span>
+                    <button id="close-panel" class="close-btn">✕</button>
+                </div>
+                <div class="panel-content">
+                    <div class="tower-stats">
+                        <div class="stat-item">等级: <span id="tower-level">1</span></div>
+                        <div class="stat-item">伤害: <span id="tower-damage">10</span></div>
+                        <div class="stat-item">范围: <span id="tower-range">100</span></div>
+                        <div class="stat-item">攻速: <span id="tower-speed">1.0</span>/秒</div>
+                    </div>
+                    <div class="upgrade-options" id="upgrade-options"></div>
+                    <div class="panel-actions">
+                        <button id="sell-tower" class="action-btn sell">出售 (+💰 <span id="sell-price">25</span>)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 暂停菜单 -->
+            <div id="pause-menu" class="hidden">
+                <div class="menu-overlay">
+                    <div class="menu-content">
+                        <h2>⏸️ 游戏暂停</h2>
+                        <div class="pause-buttons">
+                            <button id="resume-btn" class="game-btn">继续游戏</button>
+                            <button id="restart-btn" class="game-btn">重新开始</button>
+                            <button id="quit-btn" class="game-btn">退出关卡</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏结束界面 -->
+            <div id="game-over-screen" class="hidden">
+                <div class="menu-overlay">
+                    <div class="menu-content">
+                        <h2 id="game-result-title">游戏结束</h2>
+                        <div id="game-result-info"></div>
+                        <div class="pause-buttons">
+                            <button id="retry-btn" class="game-btn">重新挑战</button>
+                            <button id="exit-to-menu-btn" class="game-btn">返回主菜单</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
